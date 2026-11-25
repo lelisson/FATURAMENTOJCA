@@ -34,7 +34,7 @@ if NO_ACTIONS:
 else:
     # Fora do AppData: o Python da Microsoft Store redireciona gravações ali e o git não enxerga a pasta.
     BASE = Path.home() / ".painel-omie"
-    REMOTO = os.getenv("PAINEL_DATA_REMOTE", "https://github.com/lelisson/FATURAMENTOLOJAJCA.git")
+    REMOTO = os.getenv("PAINEL_DATA_REMOTE", "https://github.com/lelisson/FATURAMENTOJCA.git")
 PASTA = BASE / "dados-repo"
 LOG = BASE / "publicar.log"
 SEM_JANELA = 0x08000000 if os.name == "nt" else 0

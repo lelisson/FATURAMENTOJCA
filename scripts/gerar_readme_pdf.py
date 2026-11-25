@@ -68,7 +68,7 @@ def main() -> None:
         [Paragraph("Relatório do projeto (README técnico e de segurança)", st["CoverSub"])],
         [Paragraph(
             "JCA Filial · Omie (somente leitura) · Streamlit Cloud · GitHub Actions<br/>"
-            "Data: 15/10/2026 · Repositório: github.com/lelisson/FATURAMENTOLOJAJCA",
+            "Data: 15/10/2026 · Repositório: github.com/lelisson/FATURAMENTOJCA",
             st["CoverMeta"],
         )],
     ], colWidths=[170 * mm])
@@ -255,7 +255,7 @@ def main() -> None:
 
     story.append(Paragraph("7. Referências técnicas", st["H1"]))
     bullets(story, st, [
-        "Repositório: https://github.com/lelisson/FATURAMENTOLOJAJCA",
+        "Repositório: https://github.com/lelisson/FATURAMENTOJCA",
         "Workflow: .github/workflows/publicar.yml",
         "App: streamlit_app.py · Coleta: scripts/publicar_dados.py · Cliente: backend/app/omie.py",
         "Período padrão: DEFAULT_INICIO=2026-07-01 · Fuso: America/Sao_Paulo",

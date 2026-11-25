@@ -1,0 +1,13 @@
+---
+description: Limites anti-ToS deste painel (espelho de limites_github.py)
+alwaysApply: true
+---
+
+# Anti-ToS neste repo
+
+Ver `limites_github.py` e a regra global `github-tos-repos` do usuário.
+
+- Publicar: cron ≥ 6 h, **sem** auto-chain (`gh workflow run` + sleep).
+- Manter-ativo: ≤ 1×/dia.
+- Repo **private**; Streamlit usa `GITHUB_DATA_TOKEN` para baixar `.enc`.
+- Nunca commitar secrets.

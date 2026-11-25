@@ -31,7 +31,10 @@ except Exception:  # sem secrets.toml (execução local)
 from backend.app import omie, painel, relatorio  # noqa: E402
 
 EMPRESAS = ("MATRIZ", "FILIAL", "OLARIA")
-URL_FILIAL = "https://raw.githubusercontent.com/lelisson/FATURAMENTOLOJAJCA/dados/painel.enc"
+try:
+    from limites_github import URL_DADOS_PAINEL as URL_FILIAL
+except Exception:  # pragma: no cover
+    URL_FILIAL = "https://raw.githubusercontent.com/lelisson/FATURAMENTOJCA/dados/painel.enc"
 URL_MATRIZ = "https://raw.githubusercontent.com/lelisson/FATURAMENTOMATRIZJCA/dados/painel.enc"
 
 st.set_page_config(page_title="Painel · JCA", layout="wide", initial_sidebar_state="collapsed")
@@ -103,17 +106,39 @@ class ErroSnapshot(RuntimeError):
     pass
 
 
+def _headers_github(url: str) -> dict:
+    """Repo privado: PAT fine-grained (Contents: Read) em GITHUB_DATA_TOKEN / PAINEL_GITHUB_TOKEN."""
+    token = (os.getenv("GITHUB_DATA_TOKEN") or os.getenv("PAINEL_GITHUB_TOKEN") or "").strip().strip('"')
+    if not token or "github" not in url.lower():
+        return {}
+    h = {"Authorization": f"Bearer {token}", "X-GitHub-Api-Version": "2022-11-28"}
+    if "api.github.com" in url.lower():
+        h["Accept"] = "application/vnd.github.raw"
+    return h
+
+
 def _baixar(url: str, chave: str, nao_publicado: str | None = None) -> dict:
     import httpx
     from cryptography.fernet import Fernet, InvalidToken
 
     chave = chave.strip().strip('"').replace(" ", "")
     try:
-        r = httpx.get(url, params={"t": int(time.time() // 300)}, timeout=60, follow_redirects=True)
+        r = httpx.get(
+            url,
+            params={"t": int(time.time() // 300)},
+            headers=_headers_github(url),
+            timeout=60,
+            follow_redirects=True,
+        )
     except httpx.HTTPError:
         raise ErroSnapshot("Não foi possível baixar os dados (falha de rede). Tente de novo em instantes.")
     if r.status_code == 404 and nao_publicado:
         raise ErroSnapshot(nao_publicado)
+    if r.status_code in (401, 403):
+        raise ErroSnapshot(
+            "Download negado (repo privado). Cadastre GITHUB_DATA_TOKEN nos Secrets do Streamlit "
+            "(PAT fine-grained com Contents: Read neste repositório)."
+        )
     if r.status_code != 200:
         raise ErroSnapshot(f"Download dos dados falhou (HTTP {r.status_code}). Confira a URL dos dados.")
     try:
@@ -134,9 +159,18 @@ def snapshot(url: str, chave: str) -> dict:
 
 @st.cache_data(ttl=300, show_spinner=False)
 def snapshot_financeiro(url: str, chave: str) -> dict:
-    return _baixar(url.rsplit("/", 1)[0] + "/financeiro.enc", chave,
-                   "O painel financeiro ainda não foi publicado. A primeira publicação sai na próxima "
-                   "atualização automática (até 20 min).")
+    base = url.rsplit("/", 1)[0]
+    # API contents: trocar só o nome do arquivo no path
+    if "api.github.com" in url and "contents/" in url:
+        fin_url = url.replace("painel.enc", "financeiro.enc")
+    else:
+        fin_url = base + "/financeiro.enc"
+    return _baixar(
+        fin_url,
+        chave,
+        "O painel financeiro ainda não foi publicado. A primeira publicação sai na próxima "
+        "atualização automática (até 6 h, ou Run workflow).",
+    )
 
 
 def _buscar(inicio: str, fim: str, fonte: str):

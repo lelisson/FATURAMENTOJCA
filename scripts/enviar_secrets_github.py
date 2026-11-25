@@ -11,13 +11,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from backend.app import ambiente  # noqa: E402
 
-REPO = "lelisson/FATURAMENTOLOJAJCA"
+REPO = "lelisson/FATURAMENTOJCA"
 # secret no GitHub → variável de ambiente no PC
 ORIGEM = {
     "OMIE_APP_KEY": "OMIE_FILIAL_APP_KEY",
     "OMIE_APP_SECRET": "OMIE_FILIAL_APP_SECRET",
     "PAINEL_DATA_KEY": "PAINEL_DATA_KEY",
 }
+STREAMLIT_APP_URL = "https://faturamentojca.streamlit.app/"
 
 falhas = 0
 for secret, var in ORIGEM.items():
@@ -29,4 +30,12 @@ for secret, var in ORIGEM.items():
     r = subprocess.run(["gh", "secret", "set", secret, "-R", REPO], input=valor, text=True, capture_output=True)
     print(f"{secret}: {'ok' if r.returncode == 0 else 'falhou'}")
     falhas += r.returncode != 0
+r = subprocess.run(
+    ["gh", "secret", "set", "STREAMLIT_APP_URL", "-R", REPO],
+    input=STREAMLIT_APP_URL,
+    text=True,
+    capture_output=True,
+)
+print(f"STREAMLIT_APP_URL: {'ok' if r.returncode == 0 else 'falhou'}")
+falhas += r.returncode != 0
 sys.exit(1 if falhas else 0)
